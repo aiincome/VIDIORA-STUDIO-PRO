@@ -1,0 +1,326 @@
+<!-- SMARTBIZ ONLINE HUB | UNIVERSAL CHECKOUT
+     Blogger Page: create a new page titled "SmartBiz Checkout".
+     Paste this into the HTML view. Replace the product prices and payment instructions
+     in the CONFIG section before publishing. This front-end does not itself process payments
+     or save orders; connect a trusted order endpoint before accepting live orders. -->
+<div id="smartbiz-checkout">
+  <style>
+    #smartbiz-checkout{font-family:Arial,sans-serif;color:#17243b;max-width:1050px;margin:20px auto;padding:16px;line-height:1.5}
+    #smartbiz-checkout *{box-sizing:border-box}
+    #smartbiz-checkout .sb-head{text-align:center;padding:22px 12px;background:linear-gradient(135deg,#102b4e,#1e6580);color:#fff;border-radius:16px}
+    #smartbiz-checkout .sb-head h2{margin:0 0 5px;font-size:27px;letter-spacing:.5px}
+    #smartbiz-checkout .sb-muted{color:#667085;font-size:13px}
+    #smartbiz-checkout .sb-section{border:1px solid #dce3eb;border-radius:14px;padding:16px;margin-top:16px;background:#fff}
+    #smartbiz-checkout h3{margin:0 0 12px;font-size:19px;color:#163653}
+    #smartbiz-checkout .sb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+    #smartbiz-checkout .sb-products{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0}
+    #smartbiz-checkout .sb-choice{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;align-items:flex-start;width:100%;min-width:0;max-width:100%;border:1px solid #e1e7ef;border-radius:10px;padding:11px;background:#fbfcfe}
+    #smartbiz-checkout .sb-choice input{flex:0 0 auto;width:17px;height:17px;margin:3px 0 0;accent-color:#176b87}
+    #smartbiz-checkout .sb-choice label{display:block;flex:1 1 auto;min-width:0;width:auto;cursor:pointer;font-size:14px;line-height:1.4;writing-mode:horizontal-tb!important;word-break:normal;overflow-wrap:anywhere;white-space:normal;text-orientation:mixed}
+    #smartbiz-checkout .sb-choice label strong{display:block;writing-mode:horizontal-tb!important;word-break:normal;overflow-wrap:anywhere}
+    #smartbiz-checkout .sb-choice small{display:block;color:#667085;font-size:12px;line-height:1.35;writing-mode:horizontal-tb!important;word-break:normal;overflow-wrap:anywhere}
+    #smartbiz-checkout .sb-multi{position:relative;width:100%;min-width:0}
+    #smartbiz-checkout .sb-select-button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#17243b;font:inherit;text-align:left;cursor:pointer}
+    #smartbiz-checkout .sb-select-button:after{content:"▼";font-size:12px;color:#526173;margin-left:12px}
+    #smartbiz-checkout .sb-select-button[aria-expanded="true"]:after{content:"▲"}
+    #smartbiz-checkout .sb-menu{position:relative;z-index:5;margin-top:6px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;max-height:260px;overflow-y:auto;box-shadow:0 5px 16px rgba(20,40,60,.10)}
+    #smartbiz-checkout .sb-menu[hidden]{display:none}
+    #smartbiz-checkout .sb-menu .sb-choice{border:0;border-bottom:1px solid #edf0f4;border-radius:0;background:#fff;padding:11px}
+    #smartbiz-checkout .sb-menu .sb-choice:last-child{border-bottom:0}
+    #smartbiz-checkout .sb-field{margin:10px 0}
+    #smartbiz-checkout label.sb-label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+    #smartbiz-checkout input[type=text],#smartbiz-checkout input[type=email],#smartbiz-checkout input[type=tel],#smartbiz-checkout select,#smartbiz-checkout textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:#17243b}
+    #smartbiz-checkout .sb-optional{font-weight:400;color:#667085;font-size:12px}
+    #smartbiz-checkout .sb-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #smartbiz-checkout .sb-total{background:#f0f6fa;border-radius:10px;padding:14px;margin-top:12px}
+    #smartbiz-checkout .sb-total strong{font-size:23px;color:#125b73}
+    #smartbiz-checkout .sb-button{display:block;width:100%;border:0;border-radius:9px;padding:13px 16px;background:#12627b;color:#fff;font-weight:700;font-size:16px;cursor:pointer;margin-top:14px}
+    #smartbiz-checkout .sb-button:disabled{opacity:.45;cursor:not-allowed}
+    #smartbiz-checkout .sb-note{font-size:12px;color:#667085;margin-top:8px}
+    #smartbiz-checkout .sb-alert{display:none;padding:12px;border-radius:9px;margin-top:12px;background:#fff7e6;border:1px solid #f3d28b;color:#694b00;white-space:pre-wrap}
+    #smartbiz-checkout .sb-chapters{font-size:12px;color:#526173;margin:4px 0 0 24px;padding:0}
+    #smartbiz-checkout .sb-chapters li{margin:2px 0}
+    @media(max-width:760px){
+      #smartbiz-checkout{padding:10px}
+      #smartbiz-checkout .sb-grid,#smartbiz-checkout .sb-row{grid-template-columns:minmax(0,1fr)}
+      #smartbiz-checkout .sb-section{min-width:0}
+      #smartbiz-checkout .sb-products{grid-template-columns:minmax(0,1fr)}
+      #smartbiz-checkout .sb-choice label{font-size:14px}
+      #smartbiz-checkout .sb-head h2{font-size:22px}
+    }
+
+    #smartbiz-checkout .vidiora-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px;align-items:stretch}
+    #smartbiz-checkout .vidiora-plan{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:168px;border:2px solid transparent;border-radius:13px;padding:15px 14px;color:#fff;background:linear-gradient(145deg,#174b91,#168ac2);min-width:0;cursor:pointer;box-shadow:0 5px 14px rgba(15,55,100,.13)}
+    #smartbiz-checkout .vidiora-plan:nth-child(2){background:linear-gradient(145deg,#123f8a,#2879e7)}
+    #smartbiz-checkout .vidiora-plan:nth-child(3){background:linear-gradient(145deg,#292d83,#7456d8)}
+    #smartbiz-checkout .vidiora-plan:nth-child(4){background:linear-gradient(145deg,#073c67,#087e9a)}
+    #smartbiz-checkout .vidiora-plan:has(input:checked){border-color:#ffd65a;box-shadow:0 0 0 2px rgba(255,214,90,.25),0 7px 18px rgba(15,55,100,.18)}
+    #smartbiz-checkout .vidiora-plan input{width:17px;height:17px;accent-color:#ffd65a;margin:0 5px 0 0;vertical-align:middle}
+    #smartbiz-checkout .vidiora-plan strong{display:block;font-size:15px;margin:9px 0 4px;letter-spacing:.3px}
+    #smartbiz-checkout .vidiora-plan b{display:block;font-size:25px;line-height:1.15}
+    #smartbiz-checkout .vidiora-plan small{display:block;color:#e1f2ff;font-size:12px;line-height:1.45;margin-top:8px}
+    #smartbiz-checkout .vidiora-plan .v-tag{font-size:9px;letter-spacing:1.2px;font-weight:800;color:#c8f5ff}
+    @media(max-width:520px){#smartbiz-checkout .vidiora-plans{grid-template-columns:minmax(0,1fr)!important}#smartbiz-checkout .vidiora-plan{min-height:0;padding:15px 16px}#smartbiz-checkout .vidiora-plan strong{font-size:16px}}
+
+  </style>
+
+  <div class="sb-head">
+    <h2>SMARTBIZ ONLINE HUB</h2>
+    <div id="sb-subtitle">Universal Digital Product Order Form</div>
+    <div style="font-size:12px;margin-top:5px">One checkout for all products</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-row">
+      <div class="sb-field">
+        <label class="sb-label" for="sb-language">Preferred language *</label>
+        <select id="sb-language"><option value="English">English</option><option value="Nepali">नेपाली (Nepali)</option></select>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label" for="sb-currency">Display currency *</label>
+        <select id="sb-currency"><option value="USD">USD (US$)</option><option value="NPR">NPR (रु.)</option></select>
+      </div>
+    </div>
+    <p class="sb-muted">Choose the complete SBS Guide or one or more standalone digital products.</p>
+  </div>
+
+
+  <div class="sb-section" id="vidiora-plan-section">
+    <h3>VIDIORA STUDIO PRO — Choose Your Plan</h3>
+    <p class="sb-muted">Select one plan. The plan will be added to your order summary below.</p>
+    <label class="sb-choice" style="margin:10px 0 12px">
+      <input type="radio" name="vidiora-plan" value="" checked>
+      <span><strong>No VIDIORA plan</strong><small>Select this if you are ordering another SmartBiz product only.</small></span>
+    </label>
+    <div class="vidiora-plans" role="radiogroup" aria-label="VIDIORA subscription plan">
+      <label class="vidiora-plan">
+        <span class="v-tag">GET STARTED</span>
+        <strong><input type="radio" name="vidiora-plan" value="VIDIORA_FREE"> FREE</strong>
+        <b id="vidiora-price-free">US$0</b><small>Core editing, basic text and audio tools, local projects.</small>
+      </label>
+      <label class="vidiora-plan">
+        <span class="v-tag">FOR CREATORS</span>
+        <strong><input type="radio" name="vidiora-plan" value="VIDIORA_CREATOR"> CREATOR</strong>
+        <b id="vidiora-price-creator">US$9 <small>/ month</small></b><small>Expanded projects; premium templates and AI credits are planned.</small>
+      </label>
+      <label class="vidiora-plan">
+        <span class="v-tag">POPULAR</span>
+        <strong><input type="radio" name="vidiora-plan" value="VIDIORA_PROFESSIONAL"> PROFESSIONAL</strong>
+        <b id="vidiora-price-professional">US$19 <small>/ month</small></b><small>Higher limits; AI video, image animation and background removal are planned.</small>
+      </label>
+      <label class="vidiora-plan">
+        <span class="v-tag">FOR TEAMS</span>
+        <strong><input type="radio" name="vidiora-plan" value="VIDIORA_STUDIO"> STUDIO</strong>
+        <b id="vidiora-price-studio">US$49 <small>/ month</small></b><small>Brand kits, team workspace and priority processing are planned.</small>
+      </label>
+    </div>
+    <p class="sb-note">VIDIORA monthly prices: FREE NPR 0, CREATOR NPR 700, PROFESSIONAL NPR 1,200, STUDIO NPR 2,500. USD prices remain proposed. Paid-plan features and subscription activation are not live.</p>
+  </div>
+
+  <div class="sb-grid">
+    <div class="sb-section">
+      <h3>A. Small Business Starter Guide</h3>
+      <div class="sb-choice">
+        <input type="checkbox" id="sb-sbs" value="SBS">
+        <label for="sb-sbs"><strong>Complete SBS Guide — all 12 chapters</strong><small>One purchase includes the complete guide and its included worksheets/resources.</small></label>
+      </div>
+      <details style="margin:10px 0 0 4px">
+        <summary style="cursor:pointer;font-weight:600;color:#24516a">View all 12 chapters</summary>
+        <ol class="sb-chapters">
+          <li>Small Business Starter Guide</li>
+          <li>Identifying Customer Problems and Business Opportunities</li>
+          <li>Market Research and Competitor Analysis</li>
+          <li>Selecting and Evaluating Business Ideas</li>
+          <li>Developing a Business Model and Business Plan</li>
+          <li>Startup Costs and Operating Expenses</li>
+          <li>Pricing Products and Services</li>
+          <li>Developing Marketing Strategies</li>
+          <li>Managing Daily Business Operations</li>
+          <li>Financial Planning and Record Keeping</li>
+          <li>Business Risks and Common Startup Mistakes</li>
+          <li>The 30-Day Business Launch Plan</li>
+        </ol>
+      </details>
+      <p class="sb-note">The chapters are not sold separately through this option.</p>
+    </div>
+
+    <div class="sb-section">
+      <h3>B. Other Digital Products</h3>
+      <div class="sb-multi" id="sb-multi">
+        <button type="button" class="sb-select-button" id="sb-product-toggle" aria-expanded="false" aria-controls="sb-product-menu">Choose products</button>
+        <div class="sb-menu" id="sb-product-menu" hidden></div>
+        <div id="sb-product-count" class="sb-muted" style="margin-top:7px">No additional products selected</div>
+      </div>
+      <p class="sb-note">Open the dropdown and tick as many products as you want.</p>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <h3>Customer information</h3>
+    <div class="sb-row">
+      <div class="sb-field">
+        <label class="sb-label" for="sb-name">Full name *</label>
+        <input id="sb-name" type="text" autocomplete="name" required>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label" for="sb-email">Email address *</label>
+        <input id="sb-email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div class="sb-row">
+      <div class="sb-field">
+        <label class="sb-label" for="sb-country">Country *</label>
+        <input id="sb-country" type="text" value="Nepal" required>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label" for="sb-phone">Phone / WhatsApp <span class="sb-optional">(Optional)</span></label>
+        <input id="sb-phone" type="tel" autocomplete="tel">
+      </div>
+    </div>
+    <div class="sb-field">
+      <label class="sb-label" for="sb-business">Business / organization <span class="sb-optional">(Optional)</span></label>
+      <input id="sb-business" type="text">
+    </div>
+    <div class="sb-field">
+      <label class="sb-label" for="sb-notes">Special instructions <span class="sb-optional">(Optional)</span></label>
+      <textarea id="sb-notes" rows="2"></textarea>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <h3>Payment preference</h3>
+    <div class="sb-field">
+      <label class="sb-label" for="sb-payment">Choose payment method *</label>
+      <select id="sb-payment" required>
+        <option value="">Select payment method</option>
+        <option value="eSewa">eSewa (Nepal)</option>
+        <option value="Khalti">Khalti (Nepal)</option>
+        <option value="Bank transfer">Bank transfer</option>
+        <option value="International payment">International payment</option>
+      </select>
+    </div>
+    <div class="sb-total">
+      <div><strong id="sb-total">US$0.00</strong></div>
+      <div id="sb-selected" class="sb-muted">No products selected</div>
+      <div class="sb-note">The total is calculated from the configured catalogue. Confirm all prices before publishing.</div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13px">
+      <input type="checkbox" id="sb-agree" style="margin-top:4px">
+      <span>I agree to the digital product purchase terms and understand that digital delivery follows payment verification. *</span>
+    </label>
+    <button type="button" class="sb-button" id="sb-submit">Review order</button>
+    <div id="sb-alert" class="sb-alert" role="status"></div>
+    <p class="sb-note">This first version prepares an order summary only. It does not collect/store orders, charge payments, or deliver files until a secure order backend and payment provider are connected.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* CONFIG: Replace null with confirmed numeric prices before publishing.
+     Example: usd: 9.99, npr: 1300. Do not guess prices. */
+  const CATALOG = [
+    {id:"SBS", name:"Small Business Starter Guide (complete 12-chapter guide)", usd:null, npr:null},
+    {id:"P02", name:"Invoice & Quotation Template Bundle", usd:null, npr:null},
+    {id:"P03", name:"Social Media Content Planner", usd:null, npr:null},
+    {id:"P04", name:"AI Productivity Prompt Pack", usd:null, npr:null},
+    {id:"P05", name:"CV & Resume Template Bundle", usd:null, npr:null},
+    {id:"P06", name:"Monthly Budget Planner", usd:null, npr:null},
+    {id:"P07", name:"Small Business Marketing Toolkit", usd:null, npr:null},
+    {id:"P08", name:"Freelancer Business Toolkit", usd:null, npr:null},
+    {id:"P09", name:"Digital Skills & Productivity Guide", usd:null, npr:null},
+    {id:"P10", name:"Business Financial Records Toolkit", usd:null, npr:null}
+  ];
+  const VIDIORA_PLANS = [
+    {id:"VIDIORA_FREE",name:"VIDIORA STUDIO PRO — FREE",usd:0,npr:0},
+    {id:"VIDIORA_CREATOR",name:"VIDIORA STUDIO PRO — CREATOR (monthly)",usd:9,npr:700},
+    {id:"VIDIORA_PROFESSIONAL",name:"VIDIORA STUDIO PRO — PROFESSIONAL (monthly)",usd:19,npr:1200},
+    {id:"VIDIORA_STUDIO",name:"VIDIORA STUDIO PRO — STUDIO (monthly)",usd:49,npr:2500}
+  ];
+  const root=document.getElementById("smartbiz-checkout");
+  const list=root.querySelector("#sb-product-menu");
+  const toggle=root.querySelector("#sb-product-toggle");
+  const productCount=root.querySelector("#sb-product-count");
+  const sbs=root.querySelector("#sb-sbs");
+  const currency=root.querySelector("#sb-currency");
+  const total=root.querySelector("#sb-total");
+  const selected=root.querySelector("#sb-selected");
+  const alertBox=root.querySelector("#sb-alert");
+
+  CATALOG.filter(p=>p.id!=="SBS").forEach(p=>{
+    const row=document.createElement("div"); row.className="sb-choice";
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.id="sb-"+p.id; cb.value=p.id; cb.className="sb-product";
+    const label=document.createElement("label"); label.htmlFor=cb.id;
+    const strong=document.createElement("strong"); strong.textContent=p.name;
+    label.append(strong); row.append(cb,label); list.append(row);
+    cb.addEventListener("change",update);
+  });
+  toggle.addEventListener("click",function(){
+    const opening=list.hidden;
+    list.hidden=!opening;
+    toggle.setAttribute("aria-expanded",String(opening));
+  });
+  function chosen(){
+    const ids=[];
+    if(sbs.checked) ids.push("SBS");
+    root.querySelectorAll(".sb-product:checked").forEach(x=>ids.push(x.value));
+    const pickedPlan=root.querySelector('input[name="vidiora-plan"]:checked');
+    const plan=pickedPlan && pickedPlan.value?VIDIORA_PLANS.find(p=>p.id===pickedPlan.value):null;
+    return CATALOG.filter(p=>ids.includes(p.id)).concat(plan?[plan]:[]);
+  }
+  function updatePlanCardPrices(){
+    const cur=currency.value;
+    const symbol=cur==="USD"?"US$":"NPR ";
+    const map=[
+      ["vidiora-price-free",0],
+      ["vidiora-price-creator",cur==="USD"?9:700],
+      ["vidiora-price-professional",cur==="USD"?19:1200],
+      ["vidiora-price-studio",cur==="USD"?49:2500]
+    ];
+    map.forEach(([id,amount])=>{
+      const el=root.querySelector("#"+id);
+      if(el)el.innerHTML=symbol+amount+(id==="vidiora-price-free"?"":" <small>/ month</small>");
+    });
+  }
+  function update(){
+    updatePlanCardPrices();
+    const items=chosen(), cur=currency.value;
+    const missing=items.some(p=>typeof p[cur.toLowerCase()]!=="number");
+    const sum=items.reduce((n,p)=>n+(typeof p[cur.toLowerCase()]==="number"?p[cur.toLowerCase()]:0),0);
+    total.textContent=items.length?(missing? "Price setup incomplete":(cur==="USD"?"US$":"NPR ")+sum.toFixed(2)):(cur==="USD"?"US$0.00":"NPR 0.00");
+    selected.textContent=items.length?items.map(p=>p.name).join(" • "):"No products selected";
+    const extras=items.filter(p=>p.id!=="SBS" && !p.id.startsWith("VIDIORA_")).length;
+    const planSelected=items.some(p=>p.id.startsWith("VIDIORA_"));
+    productCount.textContent=(planSelected?"1 VIDIORA plan":"No VIDIORA plan")+
+      (extras?" + "+extras+" additional product"+(extras===1?"":"s"):"");
+    toggle.childNodes[0].textContent=extras?extras+" product"+(extras===1?"":"s")+" selected":"Choose products";
+  }
+  sbs.addEventListener("change",update); currency.addEventListener("change",update);
+  root.querySelectorAll('input[name="vidiora-plan"]').forEach(x=>x.addEventListener("change",update));
+
+  root.querySelector("#sb-submit").addEventListener("click",function(){
+    alertBox.style.display="block";
+    const items=chosen(), name=root.querySelector("#sb-name").value.trim(),
+      email=root.querySelector("#sb-email").value.trim(), country=root.querySelector("#sb-country").value.trim(),
+      payment=root.querySelector("#sb-payment").value, agree=root.querySelector("#sb-agree").checked,
+      cur=currency.value;
+    if(!items.length){alertBox.textContent="Please select at least one product.";return;}
+    if(!name||!email||!country||!payment||!agree){alertBox.textContent="Please complete all required fields and accept the purchase terms.";return;}
+    if(items.some(p=>typeof p[cur.toLowerCase()]!=="number")){
+      alertBox.textContent="Your selection is recorded in this page's preview, but prices are not configured yet. Add the confirmed NPR and USD prices in the catalogue code before accepting orders.";return;
+    }
+    const sum=items.reduce((n,p)=>n+p[cur.toLowerCase()],0);
+    const summary=[
+      "SMARTBIZ ONLINE HUB — ORDER SUMMARY",
+      "Customer: "+name,"Email: "+email,"Country: "+country,
+      "Products: "+items.map(p=>p.name).join("; "),
+      "Total: "+cur+" "+sum.toFixed(2),"Payment preference: "+payment,
+      "Phone: "+(root.querySelector("#sb-phone").value||"Not supplied"),
+      "Business: "+(root.querySelector("#sb-business").value||"Not supplied"),
+      "Notes: "+(root.querySelector("#sb-notes").value||"None")
+    ].join("\n");
+    alertBox.textContent="Order summary prepared:\n\n"+summary+"\n\nThis is not yet submitted to SmartBiz. Connect a secure order endpoint before taking live orders.";
+  });
+  update();
+})();
+</script>
